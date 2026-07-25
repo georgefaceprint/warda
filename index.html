@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- PWA & SEO Best Practices -->
+    <title>Warda Stays - Masaki Luxury Executive Rentals | Dar es Salaam, Tanzania</title>
+    <meta name="description" content="Discover premier short-term and long-term executive stays, studios, and oceanfront penthouses in Masaki, Dar es Salaam. Dual currency USD & TZS live pricing." />
+    <meta name="theme-color" content="#1e3a8a" />
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Open Graph / Social -->
+    <meta property="og:title" content="Warda Stays - Masaki Luxury Executive Rentals" />
+    <meta property="og:description" content="Premium short-term and long-term executive residences along Toure Drive, Chole Road, and Haile Selassie Road in Masaki." />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80" />
+    <meta property="og:type" content="website" />
+    
+    <!-- Tailwind CSS CDN for instant styling in standalone Antigravity ES6 component -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              luxuryBlue: '#1e3a8a',
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
+    <!-- Antigravity Component Root Mount Point -->
+    <div id="app"></div>
+
+    <!-- Main ES Module Entry -->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "warda-stays-masaki",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+/* ============================================================================
+   WARDA STAYS - MASAKI LUXURY DESIGN SYSTEM (VANILLA CSS + TAILWIND UTILITIES)
+   INTEGRATING MODERN WEB GUIDANCE: @starting-style & VIEW TRANSITIONS
+============================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --color-luxury-blue: #1e3a8a;
+  --color-luxury-bg: #0f172a;
+  --font-primary: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Inter', monospace;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-primary);
+  background-color: var(--color-luxury-bg);
+  color: #f8fafc;
+  overflow-x: hidden;
+}
+
+/* ============================================================================
+   MODERN WEB GUIDANCE: SMOOTH ENTRY / EXIT ANIMATIONS (@starting-style)
+   ============================================================================ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Allow discrete display transitions for popovers and modals */
+#modal-backdrop {
+  display: flex;
+  opacity: 1;
+  transition: opacity 0.3s ease-out, display 0.3s allow-discrete;
+}
+
+@starting-style {
+  #modal-backdrop {
+    opacity: 0;
+  }
+}
+
+#modal-backdrop.hidden {
+  display: none;
+  opacity: 0;
+}
+
+/* ============================================================================
+   CUSTOM SCROLLBAR FOR LUXURY FEEL
+   ============================================================================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #090d16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* ============================================================================
+   MICRO-ANIMATIONS & GLASSMORPHISM
+   ============================================================================ */
+.backdrop-blur-xl {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
