@@ -719,9 +719,9 @@ export class WardaStaysApp {
       try {
         localStorage.setItem('warda_admin_unlocked', 'true');
       } catch (e) {}
-      alert("🎉 Karibu Mama Warda! Passcode 47183 verified. Welcome to your Executive Admin Suite!");
+      alert("🎉 Karibu Mama Warda! Passcode verified. Welcome to your Executive Admin Suite!");
     } else {
-      alert("❌ Incorrect passcode. Only Warda has access with passcode 47183.");
+      alert("❌ Incorrect passcode. Please enter the correct 5-digit code.");
       this.clearPin();
     }
   }
@@ -2117,7 +2117,7 @@ export class WardaStaysApp {
             </span>
             <h2 class="text-3xl font-black text-white tracking-tight">Enter Admin Passcode</h2>
             <p class="text-base text-slate-300 font-medium">
-              Only Mama Warda has access. Please enter your 5-digit passcode (<strong class="text-amber-400 font-mono">47183</strong>) below to open your executive dashboard.
+              Only Mama Warda has access. Please enter your 5-digit secret passcode below to open your executive dashboard.
             </p>
           </div>
 
