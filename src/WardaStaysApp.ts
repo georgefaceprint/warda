@@ -148,6 +148,13 @@ export interface ChatState {
   conciergeForm: ConciergeForm;
 }
 
+export interface PwaState {
+  canInstall: boolean;
+  isIos: boolean;
+  isInstalled: boolean;
+  showModal: boolean;
+}
+
 const EXCHANGE_RATE_TZS = 2600.00; // Standard Dar es Salaam commercial rate: 1 USD = 2,600 TZS
 
 const MASAKI_LISTINGS_SEED: PropertyListing[] = [
@@ -621,6 +628,12 @@ export class WardaStaysApp {
           timestamp: 'Just now'
         }
       ]
+    },
+    pwa: {
+      canInstall: false,
+      isIos: false,
+      isInstalled: false,
+      showModal: false
     }
   })
   public state!: {
@@ -634,7 +647,10 @@ export class WardaStaysApp {
     vip: VipState;
     admin: AdminState;
     chat: ChatState;
+    pwa: PwaState;
   };
+
+  private deferredPrompt: any = null;
 
   public listings: PropertyListing[] = MASAKI_LISTINGS_SEED;
   public landmarks: NeighborhoodLandmark[] = MASAKI_LANDMARKS_SEED;
@@ -642,6 +658,7 @@ export class WardaStaysApp {
 
   constructor() {
     this.initProfileAndLeads();
+    this.initPwa();
   }
 
   /**
@@ -689,6 +706,52 @@ export class WardaStaysApp {
     } catch (e) {
       console.warn("Could not read localStorage for Warda Stays:", e);
     }
+  }
+
+  /**
+   * PWA INSTALL PROMPT & STANDALONE OFFLINE SETUP
+   */
+  public initPwa(): void {
+    if (typeof window === 'undefined') return;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone || document.referrer.includes('android-app://');
+    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+    this.state.pwa = {
+      canInstall: false,
+      isIos: isIosDevice,
+      isInstalled: !!isStandalone,
+      showModal: false
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredPrompt = e;
+      this.state.pwa = { ...this.state.pwa, canInstall: true };
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this.deferredPrompt = null;
+      this.state.pwa = { ...this.state.pwa, canInstall: false, isInstalled: true, showModal: false };
+      alert("🎉 Warda Stays has been successfully installed on your device! You can now launch it offline directly from your home screen.");
+    });
+  }
+
+  public handleInstallClick(): void {
+    if (this.deferredPrompt) {
+      this.deferredPrompt.prompt();
+      this.deferredPrompt.userChoice.then((choiceResult: any) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('User accepted PWA install');
+        }
+        this.deferredPrompt = null;
+        this.state.pwa = { ...this.state.pwa, canInstall: false };
+      });
+    } else {
+      this.state.pwa = { ...this.state.pwa, showModal: true };
+    }
+  }
+
+  public closePwaModal(): void {
+    this.state.pwa = { ...this.state.pwa, showModal: false };
   }
 
   /**
@@ -1486,6 +1549,24 @@ export class WardaStaysApp {
         this.updateGuestCount(parseInt(guestInput.value, 10) || 1);
       });
     }
+
+    // PWA Install triggers
+    const pwaInstallBtn = appEl.querySelector('#btn-pwa-install');
+    if (pwaInstallBtn) {
+      pwaInstallBtn.addEventListener('click', () => this.handleInstallClick());
+    }
+    const pwaBannerBtn = appEl.querySelector('#btn-pwa-banner-install');
+    if (pwaBannerBtn) {
+      pwaBannerBtn.addEventListener('click', () => this.handleInstallClick());
+    }
+    const closePwaModalBtn = appEl.querySelector('#btn-close-pwa-modal');
+    if (closePwaModalBtn) {
+      closePwaModalBtn.addEventListener('click', () => this.closePwaModal());
+    }
+    const triggerNativeBtn = appEl.querySelector('#btn-trigger-native-install');
+    if (triggerNativeBtn) {
+      triggerNativeBtn.addEventListener('click', () => this.handleInstallClick());
+    }
   }
 
   public renderTemplate(): string {
@@ -1558,7 +1639,7 @@ export class WardaStaysApp {
               </button>
             </nav>
 
-            <!-- Currency Selector Switch (USD / TZS) -->
+            <!-- Currency Selector Switch (USD / TZS) & PWA Button -->
             <div class="flex items-center space-x-3">
               <div class="flex items-center bg-slate-900/90 rounded-xl p-1 border border-slate-800 shadow-sm">
                 <button 
@@ -1572,6 +1653,15 @@ export class WardaStaysApp {
                   </span>
                 </button>
               </div>
+
+              <!-- PWA Install Prompt Button -->
+              <button 
+                id="btn-pwa-install"
+                class="flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 text-white shadow-md shadow-emerald-900/50 hover:brightness-110 active:scale-95 border border-emerald-400/30 animate-pulse"
+              >
+                <span>📲</span>
+                <span class="hidden sm:inline">${this.state.pwa.isInstalled ? 'Installed' : 'Install App'}</span>
+              </button>
             </div>
 
           </div>
@@ -1607,6 +1697,89 @@ export class WardaStaysApp {
         <!-- INTEGRATED CHECKOUT, GALLERY & 6-MONTH REVIEWS MODAL -->
         <!-- ================================================================== -->
         ${booking.isModalOpen && activeListing ? this.renderBookingModal(activeListing, calc) : ''}
+
+        <!-- ================================================================== -->
+        <!-- FLOATING PWA INSTALL PROMPT BANNER -->
+        <!-- ================================================================== -->
+        ${!this.state.pwa.isInstalled ? `
+          <div class="fixed bottom-20 left-4 z-40 max-w-sm bg-slate-900/95 backdrop-blur-xl border border-emerald-500/50 p-4 rounded-2xl shadow-2xl flex items-center justify-between gap-3 animate-bounce shadow-emerald-950/80">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xl shrink-0">
+                📲
+              </div>
+              <div>
+                <h4 class="text-xs font-black text-white">Install Warda Stays</h4>
+                <p class="text-[10px] text-slate-300 font-medium">Add to home screen for offline access & instant VIP bookings!</p>
+              </div>
+            </div>
+            <button 
+              id="btn-pwa-banner-install"
+              class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white font-black text-xs uppercase tracking-wider shrink-0 hover:brightness-110 shadow-md shadow-emerald-900/50"
+            >
+              Install
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- ================================================================== -->
+        <!-- PWA INSTALL PROMPT / GUIDE MODAL -->
+        <!-- ================================================================== -->
+        ${this.state.pwa.showModal ? `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+            <div class="bg-slate-900 border border-emerald-500/50 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative text-center space-y-6">
+              <button 
+                id="btn-close-pwa-modal" 
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center font-bold text-lg transition-colors"
+              >✕</button>
+
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center mx-auto text-3xl shadow-lg shadow-emerald-500/20 ring-4 ring-emerald-500/20">
+                📲
+              </div>
+
+              <div>
+                <h3 class="text-2xl font-black text-white">Install Warda Stays App</h3>
+                <p class="text-xs font-bold uppercase tracking-widest text-emerald-400 mt-1">100% Offline Standalone PWA</p>
+              </div>
+
+              ${this.state.pwa.isInstalled ? `
+                <div class="p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-sm font-medium">
+                  ✅ <strong>App Already Installed!</strong><br/>You are currently running Warda Stays in standalone offline mode. Launch it anytime directly from your home screen or desktop!
+                </div>
+              ` : this.state.pwa.isIos ? `
+                <div class="text-left space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800 text-sm text-slate-300">
+                  <p class="font-bold text-amber-400 text-center mb-2">🍎 Easy 3-Step iOS Installation:</p>
+                  <div class="flex items-start space-x-3">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold shrink-0 text-white">1</span>
+                    <p>Tap the <strong class="text-white">Share button</strong> (square with upwards arrow ⬆️) at the bottom of Safari.</p>
+                  </div>
+                  <div class="flex items-start space-x-3">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold shrink-0 text-white">2</span>
+                    <p>Scroll down and select <strong class="text-white">"Add to Home Screen" ➕</strong>.</p>
+                  </div>
+                  <div class="flex items-start space-x-3">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold shrink-0 text-white">3</span>
+                    <p>Tap <strong class="text-white">"Add"</strong> in the top right corner to install Warda Stays on your iPhone/iPad!</p>
+                  </div>
+                </div>
+              ` : `
+                <div class="text-left space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800 text-sm text-slate-300">
+                  <p class="font-bold text-emerald-400 text-center mb-2">💻 Quick Desktop / Android Install:</p>
+                  <p>Click the button below or tap the install icon (<strong class="text-white">⊕</strong> or <strong class="text-white">💻↓</strong>) in your browser's address bar at the top right to add Warda Stays to your system!</p>
+                </div>
+                <button 
+                  id="btn-trigger-native-install" 
+                  class="w-full py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 hover:brightness-110 text-white shadow-lg shadow-emerald-900/50 transition-all"
+                >
+                  🚀 Trigger Browser Installation Now
+                </button>
+              `}
+
+              <p class="text-[11px] text-slate-500 font-medium">
+                Once installed, Warda Stays works offline without an internet connection, caching Masaki executive residences and neighborhood guides automatically!
+              </p>
+            </div>
+          </div>
+        ` : ''}
 
         <!-- ================================================================== -->
         <!-- FOOTER -->

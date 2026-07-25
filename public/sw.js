@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/icon.svg',
   '/src/style.css',
   '/src/antigravity.ts',
   '/src/WardaStaysApp.ts'

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <rect width="504" height="504" x="4" y="4" rx="124" fill="none" stroke="url(#gold)" stroke-width="8" opacity="0.6"/>
+
+  <!-- Luxury Penthouse & Palm Emblem -->
+  <g filter="url(#glow)">
+    <!-- Penthouse Silhouette -->
+    <path d="M140 380 V 220 L 256 140 L 372 220 V 380 Z" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M210 380 V 280 H 302 V 380" fill="none" stroke="url(#gold)" stroke-width="12"/>
+    <circle cx="256" cy="200" r="16" fill="url(#gold)"/>
+    
+    <!-- Stars -->
+    <path d="M256 70 L 263 90 L 284 93 L 268 108 L 272 129 L 256 118 L 240 129 L 244 108 L 228 93 L 249 90 Z" fill="url(#gold)"/>
+    <path d="M160 110 L 164 122 L 177 124 L 167 133 L 169 146 L 160 139 L 151 146 L 153 133 L 143 124 L 156 122 Z" fill="url(#gold)" opacity="0.8"/>
+    <path d="M352 110 L 356 122 L 369 124 L 359 133 L 361 146 L 352 139 L 343 146 L 345 133 L 335 124 L 348 122 Z" fill="url(#gold)" opacity="0.8"/>
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="256" y="445" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="38" font-weight="900" fill="url(#gold)" text-anchor="middle" letter-spacing="6">WARDA</text>
+  <text x="256" y="480" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="700" fill="#93c5fd" text-anchor="middle" letter-spacing="8">MASAKI</text>
+</svg>
