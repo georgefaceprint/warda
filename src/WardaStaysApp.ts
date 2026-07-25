@@ -602,8 +602,8 @@ export class WardaStaysApp {
     },
     chat: {
       isOpen: false,
-      // WIRED TO ACTIVE TEST NUMBER (+27 79 236 0090). Warda's Live TZ Line: '255787637108'
-      wardaPhoneNumber: '27792360090', 
+      // WIRED DIRECTLY TO WARDA'S LIVE TZ LINE (+255 787 637 108)
+      wardaPhoneNumber: '255787637108', 
       unreadCount: 1,
       bookingStep: 'none',
       conciergeForm: {
@@ -679,6 +679,12 @@ export class WardaStaysApp {
       const adminUnlocked = localStorage.getItem('warda_admin_unlocked') === 'true';
       if (adminUnlocked) {
         this.state.admin.isAdminUnlocked = true;
+      }
+
+      // 4. Load saved Warda Phone Number if any
+      const savedPhone = localStorage.getItem('warda_phone_number');
+      if (savedPhone) {
+        this.state.chat.wardaPhoneNumber = savedPhone;
       }
     } catch (e) {
       console.warn("Could not read localStorage for Warda Stays:", e);
@@ -1060,6 +1066,9 @@ export class WardaStaysApp {
       ...this.state.chat,
       wardaPhoneNumber: cleanPhone
     };
+    try {
+      localStorage.setItem('warda_phone_number', cleanPhone);
+    } catch (e) {}
     alert(`✅ Warda's WhatsApp connected successfully to +${cleanPhone}! All live chat messages and instant booking vouchers will now arrive on her phone.`);
   }
 
@@ -1328,16 +1337,6 @@ export class WardaStaysApp {
     const savePhoneBtn = appEl.querySelector('#btn-save-phone');
     if (savePhoneBtn && phoneInput) {
       savePhoneBtn.addEventListener('click', () => this.saveWardaPhoneNumber(phoneInput.value));
-    }
-
-    // One-Click Switch between Test Number (+27792360090) and Warda Live Number (+255787637108)
-    const switchLiveBtn = appEl.querySelector('#btn-switch-live-phone');
-    if (switchLiveBtn) {
-      switchLiveBtn.addEventListener('click', () => this.saveWardaPhoneNumber('255787637108'));
-    }
-    const switchTestBtn = appEl.querySelector('#btn-switch-test-phone');
-    if (switchTestBtn) {
-      switchTestBtn.addEventListener('click', () => this.saveWardaPhoneNumber('27792360090'));
     }
 
     // Publish Easy Listing Trigger
@@ -1613,7 +1612,7 @@ export class WardaStaysApp {
         <!-- FOOTER -->
         <!-- ================================================================== -->
         <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 pt-8 border-t border-slate-900 text-center text-xs text-slate-500">
-          <p>© 2026 Warda Stays Masaki • Luxury Executive Rentals in Dar es Salaam, Tanzania • Built with Antigravity Reactive ES6/TS Engine</p>
+          <p>© 2026 Warda Stays Masaki • Luxury Executive Rentals in Dar es Salaam, Tanzania • Built by Gmedia</p>
         </footer>
 
       </div>
@@ -1679,7 +1678,7 @@ export class WardaStaysApp {
                 data-wa-bridge
                 class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 hover:brightness-110 text-white shadow-lg shadow-emerald-900/50 flex items-center justify-center space-x-1.5 transition-all"
               >
-                <span>📲 ${chat.bookingStep === 'ready' ? 'Dispatch VIP Voucher to WhatsApp' : 'Continue directly on WhatsApp (+27792360090)'}</span>
+                <span>📲 ${chat.bookingStep === 'ready' ? 'Dispatch VIP Voucher to WhatsApp' : `Continue directly on WhatsApp (+${chat.wardaPhoneNumber})`}</span>
                 <span>→</span>
               </button>
             </div>
@@ -2180,42 +2179,21 @@ export class WardaStaysApp {
           </div>
         </div>
 
-        <!-- Current Wired Phone Banner (Easily Switch Between Test Line & Warda Live) -->
-        <div class="p-5 rounded-3xl bg-slate-900/90 border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+        <!-- Current Wired Phone Banner -->
+        <div class="p-5 rounded-3xl bg-slate-900/90 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
           <div class="flex items-center space-x-4 text-left">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl font-black">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-2xl font-black">
               📲
             </div>
             <div>
               <span class="block text-[11px] font-bold uppercase text-slate-400">Current Wired WhatsApp Destination:</span>
-              <div class="flex items-center space-x-2">
-                <span class="text-xl font-black font-mono text-amber-400">+${this.state.chat.wardaPhoneNumber}</span>
-                <span class="text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                  this.state.chat.wardaPhoneNumber === '27792360090' 
-                    ? 'bg-blue-950 text-blue-300 border border-blue-500/40' 
-                    : 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
-                }">
-                  ${this.state.chat.wardaPhoneNumber === '27792360090' ? '🧪 Active Test Line' : '🟢 Mama Warda Live TZ Line'}
+              <div class="flex items-center space-x-2 mt-1">
+                <span class="text-xl font-black font-mono text-emerald-400">+${this.state.chat.wardaPhoneNumber}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40">
+                  🟢 Mama Warda Live TZ Line
                 </span>
               </div>
             </div>
-          </div>
-          <div>
-            ${this.state.chat.wardaPhoneNumber === '27792360090' ? `
-              <button 
-                id="btn-switch-live-phone" 
-                class="w-full sm:w-auto px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 hover:brightness-110 text-white shadow-lg shadow-emerald-900/50 transition-all flex items-center justify-center space-x-2"
-              >
-                <span>🚀 Switch to Warda's Live Line (+255 787 637 108)</span>
-              </button>
-            ` : `
-              <button 
-                id="btn-switch-test-phone" 
-                class="w-full sm:w-auto px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all"
-              >
-                <span>🧪 Switch Back to Test Line (+27 79 236 0090)</span>
-              </button>
-            `}
           </div>
         </div>
 
